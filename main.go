@@ -12,12 +12,12 @@ var cafeList = map[string][]string{
 	"tula":   []string{"Пир и мир", "Красиво есть не запретишь", "Поздний завтрак"},
 }
 
-func mainHandle(w http.ResponseWriter, r *http.Request) {
+func mainHandle(w http.ResponseWriter, req *http.Request) {
 	var err error
 
 	// если count не указан, то возвращается 25 записей
 	count := 25
-	countStr := r.FormValue("count")
+	countStr := req.FormValue("count")
 	if countStr != "" {
 		count, err = strconv.Atoi(countStr)
 		if err != nil {
@@ -25,13 +25,13 @@ func mainHandle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	city := r.FormValue("city")
+	city := req.FormValue("city")
 	cafe, ok := cafeList[city]
 	if !ok {
 		http.Error(w, "unknown city", http.StatusBadRequest)
 		return
 	}
-	if search := r.FormValue("search"); search != "" {
+	if search := req.FormValue("search"); search != "" {
 		var found []string
 
 		for _, v := range cafe {
@@ -47,7 +47,7 @@ func mainHandle(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	http.HandleFunc("/cafe", mainHandle)
+	http.HandleFunc(`/cafe`, mainHandle)
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
 		panic(err)
