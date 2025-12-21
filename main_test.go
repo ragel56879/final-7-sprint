@@ -1,12 +1,13 @@
 package main
 
 import (
-	"github.com/stretchr/testify/require"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -102,11 +103,15 @@ func TestCafeSearch(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		require.Equal(t, http.StatusOK, response.Code)
-
-		for _, resp := range strings.Split(response.Body.String(), ",") {
-			strings.TrimSpace(response.Body.String())
-			if strings.Contains(strings.ToLower(resp), strings.ToLower(v.search)) {
-				assert.Equal(t, v.wantCount, len(strings.Split(response.Body.String(), ",")))
+		respStr := strings.TrimSpace(response.Body.String())
+		expectedCount := v.wantCount
+		if respStr == "" {
+			expectedCount = 1
+			assert.Equal(t, expectedCount, len(strings.Split(respStr, ",")))
+		} else {
+			assert.Equal(t, expectedCount, len(strings.Split(respStr, ",")))
+			for _, resp := range strings.Split(respStr, ",") {
+				assert.Contains(t, strings.ToLower(resp), strings.ToLower(v.search))
 			}
 		}
 	}
